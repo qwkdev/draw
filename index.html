@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Draw | draw.qwk.gg</title>
+		<style>
+body {
+	margin: 0;
+	overflow: hidden;
+	background: #fff;
+}
+
+#board {
+	width: 100vw;
+	height: 100vh;
+	height: 100dvh;
+}
+		</style>
+	</head>
+	<body>
+		<canvas id="board"></canvas>
+
+		<script>
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+const cfg = {
+	minspace: 0.5,
+}
+
+const state = {
+	tool: 'pen',
+	color: '#000000',
+	size: 4,
+
+	drawing: false,
+	current: null,
+	strokes: [],
+	redo: []
+};
+
+const background = {
+	fill: "#ffffff",
+	color: "#c5c5c5",
+	spacing: 24,
+	radius: 1.2
+};
+
+function smooth(stroke) {
+    const p = stroke.p;
+    if (!p.length) return;
+
+    ctx.beginPath();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = stroke.size;
+    ctx.strokeStyle = stroke.color;
+    ctx.fillStyle = ctx.strokeStyle;
+
+    if (p.length === 1) {
+        ctx.arc(p[0].x, p[0].y, stroke.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+    }
+
+    ctx.moveTo(p[0].x, p[0].y);
+    if (p.length === 2) ctx.lineTo(p[1].x, p[1].y);
+    else {
+        for (let i = 1; i < p.length - 1; i++) {
+            ctx.quadraticCurveTo(
+				p[i].x, p[i].y,
+				(p[i].x + p[i + 1].x) / 2,
+				(p[i].y + p[i + 1].y) / 2
+			);
+        }
+        const last = p[p.length - 1];
+        ctx.lineTo(last.x, last.y);
+    }
+    ctx.stroke();
+}
+
+function drawbg(ctx, w, h) {
+	const [ ox, oy, z ] = [0, 0, 1];
+
+	const spacing = background.spacing * z;
+	let sx = ((ox % background.spacing) + background.spacing) % background.spacing - (background.spacing / 3);
+	let sy = ((oy % background.spacing) + background.spacing) % background.spacing + (background.spacing / 3);
+
+	ctx.fillStyle = background.color;
+	for (let x = sx; x < w; x += spacing) {
+		for (let y = sy; y < h; y += spacing) {
+			ctx.beginPath();
+			ctx.arc(x, y, background.radius * z, 0, Math.PI * 2);
+			ctx.fill();
+		}
+	}
+}
+
+function render() {
+	const rect = canvas.getBoundingClientRect();
+	const dpr = window.devicePixelRatio || 1;
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+	ctx.clearRect(0, 0, rect.width, rect.height);
+	ctx.fillStyle = background.fill;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+	drawbg(ctx, rect.width, rect.height);
+
+	state.strokes.forEach(s => smooth(s));
+	if (state.current) smooth(state.current);
+
+	// updateui();
+}
+
+function getPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+    };
+}
+
+canvas.addEventListener('pointerdown', e => {
+	if (state.drawing) return;
+	e.preventDefault();
+	
+	state.drawing = true;
+	canvas.setPointerCapture(e.pointerId);
+	state.current = {
+		tool: state.tool,
+		color: state.color,
+		size: state.size,
+		p: [getPoint(e)]
+	};
+
+	render();
+});
+canvas.addEventListener('pointermove', e => {
+	if (!state.drawing || !state.current) return;
+	const p = getPoint(e);
+	const ps = state.current.p;
+	const pre = ps[ps.length - 1];
+	if (Math.hypot(p.x - pre.x, p.y - pre.y) < cfg.minspace) return;
+	ps.push(p);
+	render();
+});
+
+function finish() {
+    if (!state.drawing) return;
+    state.drawing = false;
+    if (state.current) {
+        state.strokes.push(state.current);
+        state.current = null;
+        state.redo = [];
+    }
+    render();
+}
+
+canvas.addEventListener('pointerup', finish);
+canvas.addEventListener('pointercancel', finish);
+canvas.addEventListener('lostpointercapture', finish);
+
+function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+
+    render();
+}
+
+window.addEventListener('resize', resize);
+resize();
+		</script>
+	</body>
+</html>
