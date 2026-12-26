@@ -5,10 +5,16 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Draw | draw.qwk.gg</title>
 		<style>
+:root {
+	--bg: #181819;
+	--bg2: #272728;
+	--text: #fff;
+}
+
 body {
 	margin: 0;
 	overflow: hidden;
-	background: #181819;
+	background: var(--bg);
 }
 
 #board {
@@ -16,9 +22,28 @@ body {
 	height: 100vh;
 	height: 100dvh;
 }
+
+#top {
+	background: var(--bg);
+	border: 1px solid var(--bg2);
+	color: var(--text);
+	width: max-content;
+	font-family: Arial;
+	font-weight: 700;
+	font-size: 1.7vh;
+	position: absolute;
+	top: .5vh;
+	left: .5vh;
+	padding: .7vh 1vh .7vh .9vh;
+	border-radius: 1vh;
+	user-select: none;
+	pointer-events: none;
+}
 		</style>
 	</head>
 	<body>
+		<div id="top">draw.qwk.gg</div>
+
 		<canvas id="board"></canvas>
 
 		<script>
