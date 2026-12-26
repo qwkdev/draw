@@ -8,7 +8,14 @@
 :root {
 	--bg: #181819;
 	--bg2: #272728;
+	--bg3: #454546;
+	--bgh: #1e1e1f;
 	--text: #fff;
+	--red: #a33;
+	--redh: #2a1a1a;
+}
+*[hidden] {
+	display: none !important;
 }
 
 body {
@@ -21,28 +28,179 @@ body {
 	width: 100vw;
 	height: 100vh;
 	height: 100dvh;
+	cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAQAAACRZI9xAAAA1ElEQVR4Xq3NPQ4BURQF4FMgUfjZAi16jdYiKEWYQoRZAEOhkRGS1yhIRJjMLEEjmUb0ViER9SRy5GUiPPN07inPd+8FtMMEi0zruxBkaJ1EYDP3C6RodRyw7AczLWKave0SlCn7gR15Jy/Yq5uoHkJ0Fix8g2HXAfOXEHUcDphQwaC3D7cl2i5pKW8+gcx0zX4EmLs3MFyOmPkrANgYbt6grQGxxzx1VUAW6rBwEi/Q8jiOAIA1w5V18m7utADgpHJser54LGhoAUCTE9ZZYlxbA3gCk6KrqV6OZIIAAAAASUVORK5CYII=") 1 16, auto;
 }
 
-#top {
+#logo, #menu>div {
 	background: var(--bg);
 	border: 1px solid var(--bg2);
 	color: var(--text);
-	width: max-content;
 	font-family: Arial;
+	border-radius: 1vh;
+}
+#logo {
+	width: max-content;
 	font-weight: 700;
 	font-size: 1.7vh;
 	position: absolute;
 	top: .5vh;
 	left: .5vh;
 	padding: .7vh 1vh .7vh .9vh;
-	border-radius: 1vh;
 	user-select: none;
 	pointer-events: none;
+}
+#menu {
+	position: absolute;
+	top: .5vh;
+	left: 50%;
+	transform: translateX(-50%);
+
+	display: flex;
+	gap: .4vh;
+
+	>div {
+		display: flex;
+		gap: .4vh;
+	}
+}
+#tools, #clearboard {
+	position: relative;
+	padding: .4vh;
+
+	button {
+		position: relative;
+		width: 3.5vh;
+		height: 3.5vh;
+		background: none;
+		border: none;
+		border-radius: .5vh;
+		transition: .2s;
+		cursor: pointer;
+
+		svg {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+
+			width: 60%;
+			height: 60%;
+
+			z-index: 3;
+		}
+	}
+}
+#tools::before {
+	content: '';
+	position: absolute;
+	top: .4vh;
+	left: calc(3.9vh * var(--n) + .4vh);
+
+	width: 3.5vh;
+	height: 3.5vh;
+	border-radius: .5vh;
+	background: var(--bg2);
+	transition: .2s;
+	z-index: 2;
+}
+#clearboard button:hover { background: var(--redh); }
+.slider {
+	align-items: center;
+	padding-left: .9vh;
+	padding-right: 1vh;
+
+	input {
+		width: 8vh;
+		appearance: none;
+		-webkit-appearance: none;
+		background: transparent;
+		cursor: pointer;
+		--fill: 20%;
+
+		&::-webkit-slider-runnable-track {
+			background: linear-gradient(to right, var(--bg3) var(--fill), var(--bg2) var(--fill)) !important;
+			border-radius: 1vh;
+			height: 1vh;
+		}
+		&::-moz-range-track {
+			background: linear-gradient(to right, var(--bg3) var(--fill), var(--bg2) var(--fill)) !important;
+			border-radius: 1vh;
+			height: 1vh;
+		}
+		&::-webkit-slider-thumb {
+			-webkit-appearance: none;
+			appearance: none;
+			background-color: var(--text);
+			border: none;
+			border-radius: 50%;
+			width: 2px;
+			height: 1.5vh;
+			margin-top: -.5vh;
+		}
+		&::-moz-range-thumb {
+			border: none;
+			background-color: var(--text);
+			width: 2px;
+			height: 1.5vh;
+		}
+	}
+}
+#size-preview {
+	width: 2.5vh;
+	height: 2.5vh;
+	position: relative;
+
+	div {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+
+		width: max(calc(2.5vh * var(--s)), 2px);
+		height: max(calc(2.5vh * var(--s)), 2px);
+		border-radius: 50%;
+		background: var(--text);
+	}
+}
+#angle-preview {
+	width: 2.5vh;
+	height: 2.5vh;
+	position: relative;
+
+	div {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+
+		width: max(calc(2.5vh * var(--s)), 2px);
+		height: max(calc(2.5vh * var(--s)), 2px);
+		border-radius: 50%;
+		background: var(--text);
+	}
 }
 		</style>
 	</head>
 	<body>
-		<div id="top">draw.qwk.gg</div>
+		<div id="logo">draw.qwk.gg</div>
+		<div id="menu">
+			<div id="clearboard">
+				<button onclick="erase()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--red);" stroke-width="1.7"><g><path d="M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6M14 10V17M10 10V17" stroke-linecap="round" stroke-linejoin="round"></path></g></svg></button>
+			</div>
+			<div id="tools" style="--n: 0;">
+				<button onclick="tool(0)"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--text);" stroke-width="1.6"><g><path d="M15.4998 5.49994L18.3282 8.32837M3 20.9997L3.04745 20.6675C3.21536 19.4922 3.29932 18.9045 3.49029 18.3558C3.65975 17.8689 3.89124 17.4059 4.17906 16.9783C4.50341 16.4963 4.92319 16.0765 5.76274 15.237L17.4107 3.58896C18.1918 2.80791 19.4581 2.80791 20.2392 3.58896C21.0202 4.37001 21.0202 5.63634 20.2392 6.41739L8.37744 18.2791C7.61579 19.0408 7.23497 19.4216 6.8012 19.7244C6.41618 19.9932 6.00093 20.2159 5.56398 20.3879C5.07171 20.5817 4.54375 20.6882 3.48793 20.9012L3 20.9997Z"stroke-linecap="round" stroke-linejoin="round"></path></g></svg></button>
+				<button onclick="tool(1)"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="fill: var(--text); stroke: var(--text);" stroke-width="0.3"><g><path d="M20.2585648,2.00438474 C20.6382605,2.00472706 20.9518016,2.28716326 21.0011348,2.65328337 L21.0078899,2.75506004 L21.0038407,7.25276883 C21.0009137,8.40908568 20.1270954,9.36072944 19.0029371,9.48671858 L19.0024932,11.7464847 C19.0024932,12.9373487 18.0773316,13.9121296 16.906542,13.9912939 L16.7524932,13.9964847 L16.501,13.9963847 L16.5017549,16.7881212 C16.5017549,17.6030744 16.0616895,18.349347 15.3600767,18.7462439 L15.2057929,18.8258433 L8.57108142,21.9321389 C8.10484975,22.1504232 7.57411944,21.8450614 7.50959937,21.3535767 L7.50306874,21.2528982 L7.503,13.9963847 L7.25,13.9964847 C6.05913601,13.9964847 5.08435508,13.0713231 5.00519081,11.9005335 L5,11.7464847 L5.00043957,9.4871861 C3.92882124,9.36893736 3.08392302,8.49812196 3.0058865,7.41488149 L3,7.25086975 L3,2.75438506 C3,2.3401715 3.33578644,2.00438474 3.75,2.00438474 C4.12969577,2.00438474 4.44349096,2.28653894 4.49315338,2.6526145 L4.5,2.75438506 L4.5,7.25086975 C4.5,7.63056552 4.78215388,7.94436071 5.14822944,7.99402313 L5.25,8.00086975 L18.7512697,8.00087075 C19.1315998,8.00025031 19.4461483,7.71759877 19.4967392,7.3518545 L19.5038434,7.25019537 L19.5078902,2.75371008 C19.508263,2.33949668 19.8443515,2.00401258 20.2585648,2.00438474 Z M15.001,13.9963847 L9.003,13.9963847 L9.00306874,20.0736262 L14.5697676,17.4673619 C14.8004131,17.3593763 14.9581692,17.1431606 14.9940044,16.89581 L15.0017549,16.7881212 L15.001,13.9963847 Z M17.502,9.50038474 L6.5,9.50038474 L6.5,11.7464847 C6.5,12.1261805 6.78215388,12.4399757 7.14822944,12.4896381 L7.25,12.4964847 L16.7524932,12.4964847 C17.1321889,12.4964847 17.4459841,12.2143308 17.4956465,11.8482552 L17.5024932,11.7464847 L17.502,9.50038474 Z"></path></g></svg></button>
+				<button onclick="tool(2)"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--text);" stroke-width="1.7"><g><path stroke-linecap="round" stroke-linejoin="round" d="m11.607 6.535-7.779 7.779a2 2 0 0 0 0 2.828l1.536 1.536a2 2 0 0 0 1.414.585h6.243M11.607 6.535l2.12-2.12a2 2 0 0 1 2.83 0l4.242 4.242a2 2 0 0 1 0 2.828l-2.121 2.122m-7.071-7.072 7.07 7.072m0 0-5.656 5.656m0 0H20"></path></g></svg></button>
+			</div>
+			<div class="slider">
+				<div id="size-preview"><div></div></div>
+				<input type="range" id="size" min="0" value="18" max="100" oninput="setsize(this)">
+			</div>
+			<div class="slider">
+				<div id="angle-preview"><div></div></div>
+				<input type="range" id="angle" min="0" value="45" max="180" step="15" oninput="setangle(this)">
+			</div>
+		</div>
 
 		<canvas id="board"></canvas>
 
@@ -51,13 +209,15 @@ const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 
 const cfg = {
-	minspace: 0.5,
-}
+    minspace: 0.5,
+    nibheight: 0.15
+};
 
 const state = {
 	tool: 'pen',
 	color: '#ffffff',
 	size: 4,
+	angle: 45,
 
 	drawing: false,
 	current: null,
@@ -71,6 +231,12 @@ const background = {
 	spacing: 24,
 	radius: 1.2
 };
+
+const toolbar = document.getElementById('tools');
+function tool(n) {
+	toolbar.style.setProperty('--n', `${n}`);
+	state.tool = ['pen', 'slanted', 'eraser'][n];
+}
 
 function smooth(stroke) {
     const p = stroke.p;
@@ -105,6 +271,104 @@ function smooth(stroke) {
     ctx.stroke();
 }
 
+function slanted(stroke) {
+    const p = stroke.p;
+    if (!p.length) return;
+
+    const angle = stroke.angle * Math.PI / 180;
+    const nibWidth = stroke.size;
+    const nibHeight = stroke.size * cfg.nibheight;
+
+    ctx.fillStyle = stroke.color;
+
+    function stamp(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        ctx.fillRect(
+            -nibWidth / 2,
+            -nibHeight / 2,
+            nibWidth,
+            nibHeight
+        );
+
+        ctx.restore();
+    }
+
+    // Single point
+    if (p.length === 1) {
+        stamp(p[0].x, p[0].y);
+        return;
+    }
+
+    // Draw interpolated positions along a line or curve
+    function interpolate(x1, y1, x2, y2, steps) {
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+
+            const x = x1 + (x2 - x1) * t;
+            const y = y1 + (y2 - y1) * t;
+
+            stamp(x, y);
+        }
+    }
+
+    // Two points: straight line
+    if (p.length === 2) {
+        const distance = Math.hypot(
+            p[1].x - p[0].x,
+            p[1].y - p[0].y
+        );
+
+        interpolate(
+            p[0].x, p[0].y,
+            p[1].x, p[1].y,
+            Math.ceil(distance / 1)
+        );
+
+        return;
+    }
+
+    // Multiple points: quadratic curves
+    for (let i = 1; i < p.length - 1; i++) {
+        const start = p[i - 1];
+        const control = p[i];
+        const end = {
+            x: (p[i].x + p[i + 1].x) / 2,
+            y: (p[i].y + p[i + 1].y) / 2
+        };
+
+        const distance = Math.hypot(
+            end.x - start.x,
+            end.y - start.y
+        );
+
+        const steps = Math.ceil(distance / 1);
+
+        for (let j = 0; j <= steps; j++) {
+            const t = j / steps;
+            const mt = 1 - t;
+
+            const x =
+                mt * mt * start.x +
+                2 * mt * t * control.x +
+                t * t * end.x;
+
+            const y =
+                mt * mt * start.y +
+                2 * mt * t * control.y +
+                t * t * end.y;
+
+            stamp(x, y);
+        }
+    }
+
+    // Finish at the final point
+    const last = p[p.length - 1];
+    stamp(last.x, last.y);
+}
+
 function drawbg(ctx, w, h) {
 	const [ ox, oy, z ] = [0, 0, 1];
 
@@ -122,6 +386,11 @@ function drawbg(ctx, w, h) {
 	}
 }
 
+function drawstroke(s) {
+	if (s.tool === 'slanted') slanted(s);
+	else smooth(s);
+}
+
 function render() {
 	const rect = canvas.getBoundingClientRect();
 	const dpr = window.devicePixelRatio || 1;
@@ -132,8 +401,8 @@ function render() {
     ctx.fillRect(0, 0, rect.width, rect.height);
 	drawbg(ctx, rect.width, rect.height);
 
-	state.strokes.forEach(s => smooth(s));
-	if (state.current) smooth(state.current);
+	state.strokes.forEach(s => drawstroke(s));
+	if (state.current) drawstroke(state.current);
 
 	// updateui();
 }
@@ -156,10 +425,11 @@ canvas.addEventListener('pointerdown', e => {
 		tool: state.tool,
 		color: state.color,
 		size: state.size,
+		angle: state.angle,
 		p: [getPoint(e)]
 	};
 
-	render();
+	drawstroke(state.current);
 });
 canvas.addEventListener('pointermove', e => {
 	if (!state.drawing || !state.current) return;
@@ -168,7 +438,7 @@ canvas.addEventListener('pointermove', e => {
 	const pre = ps[ps.length - 1];
 	if (Math.hypot(p.x - pre.x, p.y - pre.y) < cfg.minspace) return;
 	ps.push(p);
-	render();
+	drawstroke(state.current);
 });
 
 function finish() {
@@ -185,6 +455,22 @@ function finish() {
 canvas.addEventListener('pointerup', finish);
 canvas.addEventListener('pointercancel', finish);
 canvas.addEventListener('lostpointercapture', finish);
+
+function erase() {
+	finish();
+	state.strokes = [];
+	state.redo = [];
+	render();
+}
+
+function setsize(slider) {
+	finish();
+	state.size = Math.round(0.0062 * slider.value ** 2 + 2);
+	slider.style.setProperty('--fill', `${slider.value}%`);
+	document.getElementById('size-preview').style.setProperty('--s', `${slider.value/100}`);
+	
+}
+setsize(document.getElementById('size'));
 
 function resize() {
     const rect = canvas.getBoundingClientRect();
