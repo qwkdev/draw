@@ -39,6 +39,7 @@ body {
 	border-radius: 1vh;
 }
 #logo {
+	z-index: 2;
 	width: max-content;
 	font-weight: 700;
 	font-size: 1.7vh;
@@ -50,6 +51,7 @@ body {
 	pointer-events: none;
 }
 #menu {
+	z-index: 2;
 	position: absolute;
 	top: .5vh;
 	left: 50%;
@@ -86,7 +88,7 @@ body {
 			width: 60%;
 			height: 60%;
 
-			z-index: 3;
+			z-index: 4;
 		}
 	}
 }
@@ -101,7 +103,7 @@ body {
 	border-radius: .5vh;
 	background: var(--bg2);
 	transition: .2s;
-	z-index: 2;
+	z-index: 3;
 }
 #clearboard button:hover { background: var(--redh); }
 .slider {
@@ -178,13 +180,26 @@ body {
 		background: var(--text);
 	}
 }
+
+#cursor {
+	z-index: 1;
+	box-sizing: border-box;
+	outline: 1px dashed var(--bg2);
+	border-radius: 50%;
+
+	position: absolute;
+	transform: translate(-50%, -50%);
+
+	user-select: none;
+	pointer-events: none;
+}
 		</style>
 	</head>
 	<body>
 		<div id="logo">draw.qwk.gg</div>
 		<div id="menu">
 			<div id="clearboard">
-				<button onclick="erase()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--red);" stroke-width="1.7"><g><path d="M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6M14 10V17M10 10V17" stroke-linecap="round" stroke-linejoin="round"></path></g></svg></button>
+				<button onclick="eraseall()"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--red);" stroke-width="1.7"><g><path d="M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6M14 10V17M10 10V17" stroke-linecap="round" stroke-linejoin="round"></path></g></svg></button>
 			</div>
 			<div id="tools" style="--n: 0;">
 				<button onclick="tool(0)"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="stroke: var(--text);" stroke-width="1.6"><g><path d="M15.4998 5.49994L18.3282 8.32837M3 20.9997L3.04745 20.6675C3.21536 19.4922 3.29932 18.9045 3.49029 18.3558C3.65975 17.8689 3.89124 17.4059 4.17906 16.9783C4.50341 16.4963 4.92319 16.0765 5.76274 15.237L17.4107 3.58896C18.1918 2.80791 19.4581 2.80791 20.2392 3.58896C21.0202 4.37001 21.0202 5.63634 20.2392 6.41739L8.37744 18.2791C7.61579 19.0408 7.23497 19.4216 6.8012 19.7244C6.41618 19.9932 6.00093 20.2159 5.56398 20.3879C5.07171 20.5817 4.54375 20.6882 3.48793 20.9012L3 20.9997Z"stroke-linecap="round" stroke-linejoin="round"></path></g></svg></button>
@@ -202,6 +217,7 @@ body {
 		</div>
 
 		<canvas id="board"></canvas>
+		<div id="cursor"></div>
 
 		<script>
 const canvas = document.getElementById('board');
@@ -213,6 +229,7 @@ const cfg = {
 };
 
 const state = {
+	erasing: false,
 	dragging: null,
 	dpos: null,
 	pos: { x: 0, y: 0 },
@@ -233,6 +250,17 @@ const bg = {
 	spacing: 24,
 	radius: 1.2
 };
+
+const cursor = document.getElementById('cursor');
+function updatecursor(e) {
+	cursor.style.cssText = state.tool === 'slanted' ?
+		`width: ${state.size}px; height: ${state.size * cfg.nibheight}px; left: ${e.clientX}px; top: ${e.clientY}px;
+		border-radius: 0; transform: translate(-50%, -50%) rotate(${state.angle}deg);` :
+		`width: ${state.size}px; height: ${state.size}px; left: ${e.clientX}px; top: ${e.clientY}px;`;
+}
+
+document.addEventListener('pointerdown', e => updatecursor(e));
+document.addEventListener('pointermove', e => updatecursor(e));
 
 const toolbar = document.getElementById('tools');
 function tool(n) {
@@ -360,7 +388,6 @@ function drawbg(ctx, w, h) {
 
 function drawstroke(s) {
 	const os = { ...s, p: s.p.map(p => getScreen(p.x, p.y)) };
-	console.log(s, os);
 	if (s.tool === 'slanted') slanted(os);
 	else smooth(os);
 }
@@ -395,20 +422,53 @@ function getPoint(e) {
 		y: e.clientY - (rect.height/2) + state.pos.y,
 	};
 }
+
+function erase(e) {
+	const p = getPoint(e);
+	let result = [];
+	for (const s of state.strokes) {
+		const t = s.size * .7;
+		if (
+			p.x < (s.bounds[0]-t) ||
+			p.y < (s.bounds[1]-t) ||
+			p.x > (s.bounds[2]+t) ||
+			p.y > (s.bounds[3]+t)
+		) {
+			result.push(s);
+			continue;
+		}
+
+		let found = false;
+		for (const sp of s.p) {
+			if ((sp.x - p.x)**2 + (sp.y - p.y)**2 < t**2) {
+				found = true;
+				break;
+			}
+		}
+		if (!found) result.push(s);
+	}
+	state.strokes = result;
+	render();
+}
+
 document.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
 	if (state.drawing) return;
 	e.preventDefault();
-	
 	canvas.setPointerCapture(e.pointerId);
-	if (e.button === 0) {
+
+	if (state.tool === 'eraser') {
+		erase(e);
+		state.erasing = true;
+	} else if (e.button === 0) {
 		state.drawing = true;
 		state.current = {
 			tool: state.tool,
 			color: state.color,
 			size: state.size,
 			angle: state.angle,
-			p: [getPoint(e)]
+			p: [getPoint(e)],
+			bounds: null
 		};
 
 		drawstroke(state.current);
@@ -426,6 +486,10 @@ canvas.addEventListener('pointermove', e => {
 		render();
 		return;
 	}
+	if (state.erasing) {
+		erase(e);
+		return;
+	}
 	if (!state.drawing || !state.current) return;
 
 	const p = getPoint(e);
@@ -438,9 +502,17 @@ canvas.addEventListener('pointermove', e => {
 
 function finish() {
 	state.dragging = null;
+	state.erasing = false;
 	if (!state.drawing) return;
 	state.drawing = false;
 	if (state.current) {
+		state.current.bounds = [Infinity, Infinity, -Infinity, -Infinity];
+		for (const p of state.current.p) {
+			if (p.x < state.current.bounds[0]) state.current.bounds[0] = p.x;
+			if (p.y < state.current.bounds[1]) state.current.bounds[1] = p.y;
+			if (p.x > state.current.bounds[2]) state.current.bounds[2] = p.x;
+			if (p.y > state.current.bounds[3]) state.current.bounds[3] = p.y;
+		}
 		state.strokes.push(state.current);
 		state.current = null;
 		state.redo = [];
@@ -452,7 +524,7 @@ canvas.addEventListener('pointerup', finish);
 canvas.addEventListener('pointercancel', finish);
 canvas.addEventListener('lostpointercapture', finish);
 
-function erase() {
+function eraseall() {
 	finish();
 	state.strokes = [];
 	state.redo = [];
